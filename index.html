@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FreshCart - Premium client-side grocery shopping experience. Organic produce, fresh bakery, premium dairy, and quick deliveries.">
+  <meta name="keywords" content="FreshCart, online grocery, fresh organic produce, bakery, meat, dairy, checkout wizard, admin panel">
+  <meta name="author" content="Jancy Varghese">
+  <meta property="og:title" content="FreshCart | Premium Online Groceries">
+  <meta property="og:description" content="Stunning online grocery shopping application with interactive catalog, smart cart, multi-step checkout, and inventory manager.">
+  <meta property="og:type" content="website">
+  <title>FreshCart | Premium Online Groceries</title>
+
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Header / Navbar -->
+  <header class="header">
+    <div class="container navbar">
+      <!-- Logo -->
+      <a href="#" class="logo">
+        <i data-lucide="shopping-basket" class="logo-icon"></i>
+        <span>Fresh<span class="logo-accent">Cart</span></span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="search-input" class="search-input" placeholder="Search fresh vegetables, fruits, pantry..." aria-label="Search products">
+      </div>
+
+      <!-- Actions -->
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="btn-icon theme-toggle-btn" aria-label="Toggle Light/Dark Theme">
+          <i id="theme-icon" data-lucide="moon" style="width: 20px; height: 20px;"></i>
+        </button>
+
+        <!-- Cart Button -->
+        <button id="cart-btn" class="btn-icon cart-btn" aria-label="Open Shopping Cart">
+          <i data-lucide="shopping-cart" style="width: 20px; height: 20px;"></i>
+          <span id="cart-badge" class="cart-badge">0</span>
+        </button>
+
+        <!-- User Profile -->
+        <div class="user-profile">
+          <button id="user-icon-btn" class="btn-icon user-avatar" aria-label="User Account Menu" aria-haspopup="true">
+            <i data-lucide="user" style="width: 18px; height: 18px;"></i>
+          </button>
+          
+          <!-- Dropdown List -->
+          <div id="user-dropdown" class="user-dropdown">
+            <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-weight: 700;">
+              <span id="user-display-name" style="font-size:0.875rem; color:var(--text-secondary);">Guest Account</span>
+            </div>
+            <button class="dropdown-item" onclick="openAuthModal('login')">
+              <i data-lucide="log-in" style="width: 16px; height: 16px;"></i> Login / Register
+            </button>
+            <button id="dropdown-admin" class="dropdown-item" style="display: none;">
+              <i data-lucide="settings" style="width: 16px; height: 16px;"></i> Store Manager
+            </button>
+            <a href="../index.html" class="dropdown-item">
+              <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Back to Portfolio
+            </a>
+            <button id="dropdown-logout" class="dropdown-item border-top">
+              <i data-lucide="log-out" style="width: 16px; height: 16px; color:var(--color-danger)"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Horizontal Bar (Quick Navigation) -->
+  <section class="categories-bar">
+    <div class="container categories-wrapper" id="quick-category-list">
+      <!-- Generated dynamically by app.js -->
+    </div>
+  </section>
+
+  <!-- Hero Section -->
+  <main class="container">
+    <section class="hero-section">
+      <div class="hero-banner">
+        <span class="promo-tag">Special Season Deal</span>
+        <h1 class="hero-title">Fresh Organic Produce Delivered To Your Door</h1>
+        <p class="hero-desc">Experience farm-to-table freshness. Get 20% off your first checkout using code <strong style="text-decoration: underline;">FRESH20</strong> at cart summary.</p>
+        <button class="hero-cta" onclick="setCategoryFilter('fruits-vegetables')">Shop Fruits & Veg</button>
+      </div>
+    </section>
+
+    <!-- App layout grid: Sidebar + Catalog -->
+    <section class="main-app-grid">
+      
+      <!-- Collapsible Sidebar Filters (Hidden on small screens, toggled via menu if needed) -->
+      <aside class="sidebar-filters" id="sidebar-filters">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 1.15rem; font-weight: 700;">Filters</h3>
+          <button id="mobile-close-filters" class="btn-icon btn-sm" style="display:none;" aria-label="Close Filters">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Categories filter -->
+        <div class="filter-group">
+          <span class="filter-title">Categories</span>
+          <ul class="filter-list" id="sidebar-category-list">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+
+        <!-- Price filter -->
+        <div class="filter-group">
+          <span class="filter-title">Max Price</span>
+          <div class="price-slider-container">
+            <input type="range" id="price-filter" class="price-slider" min="1" max="20" step="0.5" value="20" aria-label="Price range filter">
+            <div class="price-slider-values">
+              <span>$1.00</span>
+              <span id="price-val" style="color:var(--color-primary); font-weight: 700;">$20.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating filter -->
+        <div class="filter-group">
+          <span class="filter-title">Customer Rating</span>
+          <div class="filter-list">
+            <div class="rating-filter-item" data-rating="4">
+              <div class="stars-display">
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="color: var(--text-muted)"></i>
+              </div>
+              <span style="font-size:0.85rem; font-weight: 500;">& Up</span>
+            </div>
+            <div class="rating-filter-item" data-rating="3">
+              <div class="stars-display">
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="fill: var(--color-warning);"></i>
+                <i data-lucide="star" style="color: var(--text-muted)"></i>
+                <i data-lucide="star" style="color: var(--text-muted)"></i>
+              </div>
+              <span style="font-size:0.85rem; font-weight: 500;">& Up</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="clear-filters-btn" class="btn btn-secondary btn-sm" style="margin-top: 8px;">
+          <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i> Reset Filters
+        </button>
+      </aside>
+
+      <!-- Catalog Main Shelf -->
+      <section class="catalog-container">
+        
+        <!-- Controls row -->
+        <div class="catalog-header">
+          <span id="results-count" class="results-count">Loading products...</span>
+          
+          <div style="display:flex; gap:12px;">
+            <button id="mobile-filter-toggle" class="btn btn-secondary btn-sm" style="display: none; align-items:center; gap:6px;">
+              <i data-lucide="sliders-horizontal" style="width:14px; height:14px;"></i> Filters
+            </button>
+            
+            <select id="sort-select" class="sort-select" aria-label="Sort products">
+              <option value="default">Sort by: Featured</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rating">Rating: Highest First</option>
+              <option value="popular">Popularity</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Products Shelf Grid -->
+        <div class="products-grid" id="products-grid">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+      </section>
+    </section>
+  </main>
+
+  <!-- Slide-out Shopping Cart Drawer Overlay -->
+  <div id="cart-drawer-overlay" class="cart-drawer-overlay">
+    <div class="cart-drawer">
+      
+      <!-- Drawer Header -->
+      <div class="cart-drawer-header">
+        <div class="cart-title-container">
+          <i data-lucide="shopping-bag" style="color: var(--color-primary)"></i>
+          <h2 class="cart-drawer-title">Your Cart</h2>
+          <span id="cart-count-label" class="cart-items-count-badge">0 items</span>
+        </div>
+        <button id="close-cart-btn" class="btn-icon btn-sm" aria-label="Close Shopping Cart Drawer">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Items List -->
+      <div class="cart-items-list" id="cart-items-list">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Drawer Summary & Promo Footer -->
+      <div class="cart-drawer-footer">
+        
+        <!-- Promo Coupon Input -->
+        <div class="promo-code-container">
+          <input type="text" id="promo-code-input" class="promo-input" placeholder="Promo code (e.g. FRESH20)">
+          <button id="apply-promo-btn" class="btn btn-secondary promo-btn">Apply</button>
+        </div>
+        <span id="promo-status-msg" class="promo-status-msg" style="display: block;"></span>
+
+        <!-- Calculations Table -->
+        <div class="price-summary-table">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row" id="cart-discount-row" style="display: none;">
+            <span>Promo Discount</span>
+            <span id="cart-discount" class="discount-value">-$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Estimated Shipping</span>
+            <span id="cart-shipping">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Cost</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+
+        <button id="checkout-btn" class="btn btn-primary checkout-btn">
+          <span>Proceed to Checkout</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Modal (Login / Registration) -->
+  <div id="auth-modal" class="modal-overlay">
+    <div class="modal-container">
+      
+      <div class="modal-header">
+        <h2 class="modal-title">Sign In</h2>
+        <button id="close-auth-btn" class="close-modal-btn btn-icon btn-sm" aria-label="Close Authentication Dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tabs selector -->
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab-btn active" data-tab="login">Login</button>
+          <button id="tab-register" class="auth-tab-btn" data-tab="register">Register</button>
+        </div>
+
+        <!-- Form 1: LOGIN -->
+        <form id="login-form-element" class="auth-form active">
+          <div class="form-group">
+            <label for="login-email" class="form-label">Email Address *</label>
+            <input type="email" id="login-email" class="form-input" required placeholder="name@example.com" autocomplete="email">
+            <span id="login-email-error" class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="login-password" class="form-label">Password *</label>
+            <input type="password" id="login-password" class="form-input" required placeholder="••••••••" autocomplete="current-password">
+            <span id="login-pass-error" class="form-error"></span>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="margin-top: 12px; width: 100%;">Log In</button>
+          <p style="font-size:0.8rem; text-align:center; color:var(--text-muted); margin-top:8px;">
+            Demo credentials: <strong style="color:var(--text-secondary)">user@example.com / user123</strong> (User) 
+            or <strong style="color:var(--text-secondary)">admin@freshcart.com / admin123</strong> (Admin)
+          </p>
+        </form>
+
+        <!-- Form 2: REGISTRATION -->
+        <form id="register-form-element" class="auth-form">
+          <div class="form-group">
+            <label for="reg-name" class="form-label">Full Name *</label>
+            <input type="text" id="reg-name" class="form-input" required placeholder="John Doe" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label for="reg-email" class="form-label">Email Address *</label>
+            <input type="email" id="reg-email" class="form-input" required placeholder="name@example.com" autocomplete="email">
+            <span id="reg-email-error" class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-password" class="form-label">Password *</label>
+            <input type="password" id="reg-password" class="form-input" required placeholder="••••••••" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 12px; width: 100%;">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Product Detail Modal (Quick View) -->
+  <div id="product-detail-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 650px;">
+      
+      <div class="modal-header">
+        <h2 class="modal-title">Product Details</h2>
+        <button id="close-detail-btn" class="close-modal-btn btn-icon btn-sm" aria-label="Close Details Dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="product-detail-layout">
+          <!-- Image -->
+          <div class="detail-img-box">
+            <img src="" alt="" id="detail-image" class="detail-img">
+          </div>
+          <!-- Info -->
+          <div class="detail-content">
+            <span id="detail-category" class="detail-category">Category</span>
+            <h2 id="detail-name" class="detail-name">Product Name</h2>
+            
+            <div class="detail-meta">
+              <div id="detail-rating-stars" class="stars-display"></div>
+              <span id="detail-rating-value" class="product-reviews" style="font-size:0.85rem;">(0 reviews)</span>
+            </div>
+
+            <div class="detail-price-box">
+              <span id="detail-price" class="detail-price">$0.00</span>
+              <span id="detail-unit" class="detail-unit">/ each</span>
+              <span id="detail-stock-tag" class="detail-stock-status">In Stock</span>
+            </div>
+
+            <p id="detail-description" class="detail-desc">Full details text goes here...</p>
+
+            <!-- Nutritional Facts panel -->
+            <div class="nutritional-panel">
+              <h4 class="nutritional-title">Nutritional Facts (Per 100g)</h4>
+              <div class="nutritional-grid">
+                <div class="nutri-fact">
+                  <span id="nutri-cal" class="nutri-val">-</span>
+                  <span class="nutri-lbl">Calories</span>
+                </div>
+                <div class="nutri-fact">
+                  <span id="nutri-fat" class="nutri-val">-</span>
+                  <span class="nutri-lbl">Fat</span>
+                </div>
+                <div class="nutri-fact">
+                  <span id="nutri-carbs" class="nutri-val">-</span>
+                  <span class="nutri-lbl">Carbs</span>
+                </div>
+                <div class="nutri-fact">
+                  <span id="nutri-prot" class="nutri-val">-</span>
+                  <span class="nutri-lbl">Protein</span>
+                </div>
+                <div class="nutri-fact">
+                  <span id="nutri-fib" class="nutri-val">-</span>
+                  <span class="nutri-lbl">Fiber</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add to Cart actions -->
+            <div class="detail-actions">
+              <div class="qty-selector">
+                <button class="qty-sel-btn" onclick="changeDetailQty(-1)" aria-label="Reduce quantity">-</button>
+                <span id="detail-qty-value" class="qty-sel-val">1</span>
+                <button class="qty-sel-btn" onclick="changeDetailQty(1)" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button id="detail-add-btn" class="btn btn-primary" onclick="handleDetailAddToCart()" style="flex:1;">
+                <i data-lucide="shopping-cart" style="width:18px; height:18px;"></i>
+                <span>Add To Cart</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Checkout Wizard Modal -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-container checkout-modal-container">
+      
+      <div class="modal-header">
+        <h2 class="modal-title">Checkout Wizard</h2>
+        <button id="close-checkout-btn" class="close-modal-btn btn-icon btn-sm" aria-label="Close Checkout Wizard">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Stepper Nodes Progress Bar Header -->
+        <div class="checkout-stepper">
+          <div id="checkout-stepper-progress" class="checkout-stepper-progress"></div>
+          
+          <div class="step-node active" id="step-node-1">
+            <span class="step-circle">1</span>
+            <span class="step-label">Shipping</span>
+          </div>
+          <div class="step-node" id="step-node-2">
+            <span class="step-circle">2</span>
+            <span class="step-label">Payment</span>
+          </div>
+          <div class="step-node" id="step-node-3">
+            <span class="step-circle">3</span>
+            <span class="step-label">Review</span>
+          </div>
+          <div class="step-node" id="step-node-4">
+            <span class="step-circle">4</span>
+            <span class="step-label">Receipt</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: Shipping Form -->
+        <div id="checkout-step-1" class="checkout-step-content active">
+          <h3 style="font-size:1.15rem; margin-bottom:16px;">Shipping & Delivery Details</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group">
+              <label for="ship-name" class="form-label">Full Recipient Name *</label>
+              <input type="text" id="ship-name" class="form-input" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="ship-address" class="form-label">Delivery Street Address *</label>
+              <input type="text" id="ship-address" class="form-input" placeholder="123 Main St, Apt 4B">
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+              <div class="form-group">
+                <label for="ship-city" class="form-label">City *</label>
+                <input type="text" id="ship-city" class="form-input" placeholder="New York">
+              </div>
+              <div class="form-group">
+                <label for="ship-zip" class="form-label">Zip Code *</label>
+                <input type="text" id="ship-zip" class="form-input" placeholder="10001">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ship-phone" class="form-label">Contact Phone Number *</label>
+              <input type="tel" id="ship-phone" class="form-input" placeholder="+1 555-019-2834">
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Payment Details (Simulated validation only) -->
+        <div id="checkout-step-2" class="checkout-step-content">
+          <h3 style="font-size:1.15rem; margin-bottom:16px;">Secure Payment Method</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group">
+              <label for="pay-cardname" class="form-label">Name on Credit Card *</label>
+              <input type="text" id="pay-cardname" class="form-input" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="pay-cardnumber" class="form-label">Card Number *</label>
+              <input type="text" id="pay-cardnumber" class="form-input" placeholder="4111 2222 3333 4444" maxlength="19">
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+              <div class="form-group">
+                <label for="pay-expiry" class="form-label">Expiry Date *</label>
+                <input type="text" id="pay-expiry" class="form-input" placeholder="MM/YY" maxlength="5">
+              </div>
+              <div class="form-group">
+                <label for="pay-cvc" class="form-label">Security Code (CVC) *</label>
+                <input type="password" id="pay-cvc" class="form-input" placeholder="•••" maxlength="4">
+              </div>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+              <i data-lucide="shield" style="width:12px; height:12px; color:var(--color-success)"></i> 
+              Payment simulation only. Do not enter real credit card numbers.
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 3: Order Review -->
+        <div id="checkout-step-3" class="checkout-step-content">
+          <h3 style="font-size:1.15rem; margin-bottom:16px;">Review & Confirm Order</h3>
+          
+          <div class="review-summary-block">
+            <span class="review-block-title">Groceries</span>
+            <div class="review-list-items" id="review-items">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="review-summary-block">
+            <span class="review-block-title">Delivery Details</span>
+            <div class="review-grid-info">
+              <span class="review-info-lbl">Ship To:</span>
+              <span id="review-shipping-address" class="review-info-val">-</span>
+              
+              <span class="review-info-lbl">Method:</span>
+              <span class="review-info-val">Standard Free Shipping</span>
+            </div>
+          </div>
+
+          <div class="review-summary-block">
+            <span class="review-block-title">Payment info</span>
+            <div class="review-grid-info">
+              <span class="review-info-lbl">Payment Card:</span>
+              <span id="review-payment-method" class="review-info-val">-</span>
+            </div>
+          </div>
+
+          <!-- Total Calculation review -->
+          <div class="price-summary-table" style="padding:0 8px;">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="review-subtotal">$0.00</span>
+            </div>
+            <div class="summary-row" id="review-discount-row" style="display:none;">
+              <span>Discount</span>
+              <span id="review-discount" class="discount-value">-$0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping Fee</span>
+              <span id="review-shipping">$0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Final Total</span>
+              <span id="review-total">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Live Invoice Receipt -->
+        <div id="checkout-step-4" class="checkout-step-content">
+          <div class="receipt-layout">
+            <div class="success-check-icon">
+              <i data-lucide="check"></i>
+            </div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Your groceries are being packed and will be delivered shortly. A summary of your transaction is shown below.</p>
+            
+            <pre class="receipt-invoice" id="receipt-invoice-content">
+              <!-- Generated invoice string -->
+            </pre>
+
+            <button class="btn btn-primary" onclick="closeCheckoutReceipt()" style="width: 100%;">
+              Continue Shopping
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Stepper Footer controls -->
+      <div class="modal-footer checkout-actions">
+        <button id="checkout-prev-btn" class="btn btn-secondary">
+          <i data-lucide="chevron-left"></i> Back
+        </button>
+        <button id="checkout-next-btn" class="btn btn-primary">
+          Continue to Payment <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Store Manager Admin Panel Modal -->
+  <div id="admin-modal" class="modal-overlay">
+    <div class="modal-container admin-modal-container">
+      
+      <div class="modal-header">
+        <h2 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <i data-lucide="settings" style="color:var(--color-primary)"></i>
+          <span>FreshCart Store Management</span>
+        </h2>
+        <button id="close-admin-btn" class="close-modal-btn btn-icon btn-sm" aria-label="Close Store Manager Settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Admin tabs selector -->
+        <div class="admin-tabs">
+          <button id="admin-tab-btn-products" class="admin-tab-btn active" data-tab="products">Inventory Catalog</button>
+          <button id="admin-tab-btn-orders" class="admin-tab-btn" data-tab="orders">Orders Tracker</button>
+        </div>
+
+        <!-- TAB 1: PRODUCT MANAGER SPLIT -->
+        <div id="admin-tab-products" class="admin-panel-content active">
+          <div class="admin-split-layout">
+            
+            <!-- Left Side: Form to add / edit items -->
+            <div style="background-color:var(--bg-default); border: 1px solid var(--border-color); border-radius:var(--border-radius-sm); padding:16px; display:flex; flex-direction:column; gap:16px; max-height: 480px; overflow-y:auto;">
+              <h3 id="prod-form-title" style="font-size:1rem; border-bottom:1px solid var(--border-color); padding-bottom:6px;">Add New Product</h3>
+              
+              <form id="add-product-form" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="form-group">
+                  <label for="prod-name" class="form-label">Product Name *</label>
+                  <input type="text" id="prod-name" class="form-input" required placeholder="e.g. Honey Crisp Apple">
+                </div>
+                <div class="form-group">
+                  <label for="prod-category" class="form-label">Category *</label>
+                  <select id="prod-category" class="form-input" style="height:40px; cursor:pointer;" required>
+                    <option value="">Select Category</option>
+                    <option value="fruits-vegetables">Fruits & Vegetables</option>
+                    <option value="dairy">Dairy & Eggs</option>
+                    <option value="bakery">Bakery</option>
+                    <option value="meat-seafood">Meat & Seafood</option>
+                    <option value="pantry">Pantry Staples</option>
+                    <option value="beverages">Beverages</option>
+                  </select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:8px;">
+                  <div class="form-group">
+                    <label for="prod-price" class="form-label">Price ($) *</label>
+                    <input type="number" id="prod-price" class="form-input" required step="0.01" min="0.10" placeholder="1.99">
+                  </div>
+                  <div class="form-group">
+                    <label for="prod-unit" class="form-label">Selling Unit *</label>
+                    <input type="text" id="prod-unit" class="form-input" required placeholder="per lb / pack of 6">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="prod-stock" class="form-label">Initial Stock *</label>
+                  <input type="number" id="prod-stock" class="form-input" required min="1" placeholder="25">
+                </div>
+                <div class="form-group">
+                  <label for="prod-image" class="form-label">Image URL</label>
+                  <input type="url" id="prod-image" class="form-input" placeholder="https://unsplash.com/... (optional)">
+                </div>
+                <div class="form-group">
+                  <label for="prod-description" class="form-label">Description *</label>
+                  <textarea id="prod-description" class="form-input" rows="3" required placeholder="Provide ingredients, organic details, nutritional descriptions..."></textarea>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                  <button type="submit" id="prod-submit-btn" class="btn btn-primary" style="flex:1; font-size:0.875rem;">Add Product</button>
+                  <button type="button" id="cancel-edit-btn" class="btn btn-secondary" onclick="cancelProductEdit()" style="display:none; font-size:0.875rem;">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Side: Interactive Table of Catalog items -->
+            <div class="admin-table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Photo</th>
+                    <th>Product details</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-tbody">
+                  <!-- Rendered dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 2: ORDERS TRACKER SUMMARY -->
+        <div id="admin-tab-orders" class="admin-panel-content">
+          <!-- Summary statistics widgets -->
+          <div class="admin-summary-cards">
+            <div class="summary-card">
+              <div id="admin-order-count" class="summary-card-val">0</div>
+              <span class="summary-card-lbl">Orders Placed</span>
+            </div>
+            <div class="summary-card">
+              <div id="admin-order-revenue" class="summary-card-val">$0.00</div>
+              <span class="summary-card-lbl">Gross Revenue</span>
+            </div>
+            <div class="summary-card">
+              <div id="admin-order-items" class="summary-card-val">0</div>
+              <span class="summary-card-lbl">Items Sold</span>
+            </div>
+          </div>
+
+          <!-- Orders Table list -->
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date & Customer</th>
+                  <th>Items Purchased</th>
+                  <th>Total Cost</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody">
+                <!-- Rendered dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 FreshCart Grocery Store. Designed for professional showcase by Jancy Varghese.</p>
+      <p style="margin-top:6px; font-size:0.8rem; color:var(--text-muted)">
+        Explore BA Portfolio at <a href="../index.html" style="text-decoration:underline; color:var(--color-primary);">Jancy Varghese Portfolio</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Alert Notifications Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
